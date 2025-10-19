@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barber Step-Down Slider (HTML-Based Images)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+
+    .containe {
+      position: relative;
+      width: 1000px;
+    }
+
+    .slider-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+      z-index: 2;
+    }
+
+    .box {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.6s ease;
+      border: 1px solid #fff;
+    }
+
+    .box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.6s ease;
+    }
+
+    .box1 {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+    }
+
+    .box2 {
+      width: 250px;
+      height: 350px;
+      border-radius: 120px;
+    }
+
+    .box3 {
+      width: 270px;
+      height: 370px;
+      border-radius: 120px;
+      border: 2px solid #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ✅ Right half background */
+    .hero-sec {
+      width: 100%;
+    }
+
+    .hero-sec::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 50%;
+      height: 100%;
+      background-size: cover;
+      background-position: center right;
+      background-repeat: no-repeat;
+      opacity: 0.8;
+      transition: background-image 0.8s ease;
+      z-index: 0;
+    }
+
+    .controls {
+      position: absolute;
+      bottom: -100px;
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    button {
+      background: none;
+      border: 2px solid #f5b754;
+      color: #f5b754;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-weight: 600;
+      border-radius: 50px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #f5b754;
+      color: #000;
+    }
+
+    .box.box3 img {
+      opacity: 0 !important;
+    }
+
+    .slider-button .disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      cursor: default;
+    }
+  </style>
+</head>
+
+<body>
+  <section class="hero-sec" id="hero-sec">
+    <div class="container">
+      <div class="hero-row">
+        <div class="hero-content">
+        </div>
+        <div class="hero-slider">
+          <div class="slider-container">
+            <div class="box box1"><img id="img1" src="" alt=""></div>
+            <div class="box box2"><img id="img2" src="" alt=""></div>
+            <div class="box box3"><img id="img3" src="" alt=""></div>
+          </div>
+          <div class="containe" id="container"></div>
+          <div class="controls">
+            <div class="slider-button">
+              <button id="prev">Prev</button>
+              <button id="next">Next</button>
+            </div>
+            <div id="pagination" class="pagination-fraction"></div>
+          </div>
+
+          <div class="image-list" style="display:none;">
+            <div data-img1="images/banner1.jpg" data-img2="images/banner2.jpg" data-img3="images/banner3.jpg"></div>
+            <div data-img1="images/banner2.jpg" data-img2="images/banner3.jpg" data-img3="images/banner1.jpg"></div>
+            <div data-img1="images/banner3.jpg" data-img2="images/banner1.jpg" data-img3="images/banner2.jpg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+    const slides = document.querySelectorAll(".image-list div");
+    const img1 = document.getElementById("img1");
+    const img2 = document.getElementById("img2");
+    const img3 = document.getElementById("img3");
+    const hero_sec = document.getElementById("hero-sec");
+    const pagination = document.getElementById("pagination");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+
+    let current = 0;
+
+    function showSlide(index) {
+      const slide = slides[index];
+      if (!slide) return;
+
+      img1.style.opacity = 0;
+      img2.style.opacity = 0;
+      img3.style.opacity = 0;
+
+      setTimeout(() => {
+        img1.src = slide.dataset.img1;
+        img2.src = slide.dataset.img2;
+        img3.src = slide.dataset.img3;
+        hero_sec.style.setProperty("--bg", `url(${slide.dataset.img3})`);
+
+        // Optional: also update ::before background
+        const sheet = [...document.styleSheets].find(s => s.cssRules.length);
+        if (sheet) {
+          const rule = Array.from(sheet.cssRules).find(r => r.selectorText === ".hero-sec::before");
+          if (rule) rule.style.backgroundImage = `url(${slide.dataset.img3})`;
+        }
+
+        img1.style.opacity = 1;
+        img2.style.opacity = 1;
+        img3.style.opacity = 1;
+
+        updatePagination(index);
+        updateNavigationButtons(index);
+      }, 300);
+    }
+
+    function updatePagination(index) {
+      pagination.textContent = `${index + 1} / ${slides.length}`;
+    }
+
+    function updateNavigationButtons(index) {
+      // Disable prev if at start
+      if (index === 0) {
+        prevBtn.classList.add("disabled");
+      } else {
+        prevBtn.classList.remove("disabled");
+      }
+
+      // Disable next if at end
+      if (index === slides.length - 1) {
+        nextBtn.classList.add("disabled");
+      } else {
+        nextBtn.classList.remove("disabled");
+      }
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (current > 0) {
+        current--;
+        showSlide(current);
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (current < slides.length - 1) {
+        current++;
+        showSlide(current);
+      }
+    });
+
+    // Initialize
+    showSlide(current);
+
+  </script>
+
+</body>
+
+</html>
